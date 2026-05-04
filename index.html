@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Friends for Hire</title>
+
+<style>
+:root{
+  --bg:#0b0f17;
+  --panel:#121a2a;
+  --panel2:#0f1522;
+  --accent:#5eead4;
+  --accent2:#60a5fa;
+  --text:#e5e7eb;
+  --muted:#9ca3af;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:system-ui, Arial;
+  background: radial-gradient(circle at top, #111a2e, var(--bg));
+  color:var(--text);
+}
+
+/* LOADING */
+#loading{
+  position:fixed;
+  inset:0;
+  background:#05070c;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  z-index:9999;
+}
+
+.loader{
+  width:280px;
+  height:10px;
+  background:#1f2937;
+  border-radius:999px;
+  overflow:hidden;
+  margin-top:20px;
+}
+.loader > div{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  transition:width .2s;
+}
+
+.glow{
+  font-size:22px;
+  letter-spacing:2px;
+  color:var(--accent);
+  text-shadow:0 0 20px rgba(94,234,212,.4);
+}
+
+/* LAYOUT */
+header{
+  padding:18px;
+  text-align:center;
+  font-size:22px;
+  background:rgba(18,26,42,.6);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid #1f2937;
+}
+
+.container{
+  display:grid;
+  grid-template-columns:260px 1fr;
+  height:calc(100vh - 60px);
+}
+
+.sidebar{
+  background:var(--panel2);
+  border-right:1px solid #1f2937;
+  overflow:auto;
+}
+
+.friend{
+  padding:14px;
+  cursor:pointer;
+  border-bottom:1px solid #1f2937;
+  transition:.2s;
+}
+.friend:hover{
+  background:#182235;
+}
+
+.friend small{
+  display:block;
+  color:var(--muted);
+  font-size:12px;
+}
+
+.chat{
+  display:flex;
+  flex-direction:column;
+}
+
+.chatbox{
+  flex:1;
+  padding:16px;
+  overflow:auto;
+}
+
+.msg{
+  margin:10px 0;
+  padding:10px 12px;
+  border-radius:10px;
+  max-width:70%;
+}
+
+.me{
+  margin-left:auto;
+  background:#1f2a44;
+  border:1px solid #2b3b5f;
+}
+
+.bot{
+  background:#111827;
+  border:1px solid #1f2937;
+}
+
+.inputbar{
+  display:flex;
+  gap:8px;
+  padding:12px;
+  border-top:1px solid #1f2937;
+  background:rgba(15,21,34,.8);
+}
+
+input{
+  flex:1;
+  padding:10px;
+  border-radius:8px;
+  border:1px solid #1f2937;
+  background:#0b1220;
+  color:var(--text);
+}
+button{
+  padding:10px 14px;
+  border:none;
+  border-radius:8px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  cursor:pointer;
+  font-weight:600;
+}
+
+</style>
+</head>
+<body>
+
+<div id="loading">
+  <div class="glow">Initializing Friends for Hire</div>
+  <div class="loader"><div id="bar"></div></div>
+</div>
+
+<header>Friends for Hire — v2</header>
+
+<div class="container">
+
+  <div class="sidebar" id="list"></div>
+
+  <div class="chat">
+    <div class="chatbox" id="chat"></div>
+    <div class="inputbar">
+      <input id="input" placeholder="Message..." />
+      <button onclick="send()">Send</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const friends = [
+  {name:"Lalit", vibe:"calm helper"},
+  {name:"Rishaan", vibe:"glitchy awareness"},
+  {name:"Nav.Golpy", vibe:"system logic"},
+  {name:"Abeem", vibe:"fast replies"},
+  {name:"Miko", vibe:"trend analyzer"},
+  {name:"Kira", vibe:"search specialist"}
+];
+
+let current = null;
+
+const list = document.getElementById("list");
+const chat = document.getElementById("chat");
+
+friends.forEach(f=>{
+  const d = document.createElement("div");
+  d.className = "friend";
+  d.innerHTML = `<b>${f.name}</b><small>${f.vibe}</small>`;
+  d.onclick = ()=>{
+    current = f;
+    chat.innerHTML = "";
+    add(`${f.name} connected.`, "bot");
+  };
+  list.appendChild(d);
+});
+
+function add(text,type){
+  const d = document.createElement("div");
+  d.className = "msg " + (type==="me"?"me":"bot");
+  d.textContent = text;
+  chat.appendChild(d);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function reply(msg){
+  if(!current) return;
+
+  let r = "...processing";
+
+  if(current.name === "Rishaan"){
+    r = ["don't","look","too","deep"].sort(()=>Math.random()-0.5)[0];
+  } else {
+    const pool = [
+      "got it",
+      "interesting",
+      "processing idea",
+      "I see what you mean",
+      "ok"
+    ];
+    r = pool[Math.floor(Math.random()*pool.length)];
+  }
+
+  setTimeout(()=>add(current.name + ": " + r,"bot"),500);
+}
+
+function send(){
+  const i = document.getElementById("input");
+  if(!i.value || !current) return;
+  add("you: " + i.value,"me");
+  reply(i.value);
+  i.value="";
+}
+
+// loader
+let p=0;
+const b=document.getElementById("bar");
+const t=setInterval(()=>{
+  p+=Math.random()*12;
+  if(p>100)p=100;
+  b.style.width=p+"%";
+  if(p===100){clearInterval(t);setTimeout(()=>loading.style.display="none",400)
